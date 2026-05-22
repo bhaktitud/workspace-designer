@@ -35,7 +35,7 @@ export function WorkspaceBuilder() {
   const activeProduct = activeId ? PRODUCTS.find(p => p.id === activeId) : null;
 
   return (
-    <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+    <DndContext id="workspace-dnd" onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       <main className="flex h-screen bg-gray-50 overflow-hidden font-sans">
         {/* Canvas Area */}
         <div className="flex-1 relative">

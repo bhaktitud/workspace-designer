@@ -53,7 +53,7 @@ export function WorkspaceCanvas() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ type: "spring", stiffness: 300, damping: 25, mass: 0.8 }}
-              className="absolute"
+              className="absolute mix-blend-multiply"
               style={{ 
                 zIndex: item.layerIndex,
                 ...getStyleForCategory(item.category, item.name)
@@ -64,7 +64,7 @@ export function WorkspaceCanvas() {
                 alt={item.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 800px"
-                className="object-contain mix-blend-multiply pointer-events-none"
+                className="object-contain pointer-events-none"
                 priority
               />
             </motion.div>
