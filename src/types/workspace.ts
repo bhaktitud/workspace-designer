@@ -6,11 +6,12 @@ export interface Product {
   category: ProductCategory;
   price: number;
   imageUrl: string;
-  layerIndex: number; // To determine rendering order (e.g., chair in front of desk)
+  layerIndex: number; 
 }
 
 export interface PlacedProduct extends Product {
-  position: { x: number; y: number };
+  position: [number, number, number]; // [x, y, z]
+  rotation: [number, number, number]; // [x, y, z]
 }
 
 export interface WorkspaceState {
@@ -24,7 +25,8 @@ export interface WorkspaceState {
   addAccessory: (product: Product) => void;
   removeAccessory: (id: string) => void;
   removeItem: (id: string) => void;
-  updateItemPosition: (id: string, position: { x: number; y: number }) => void;
+  updateItemPosition: (id: string, position: [number, number, number]) => void;
+  updateItemRotation: (id: string, rotation: [number, number, number]) => void;
   setActiveItem: (id: string | null) => void;
   bringToFront: (id: string) => void;
   clearCanvas: () => void;

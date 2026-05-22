@@ -2,17 +2,18 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { Product, PlacedProduct, WorkspaceState } from "../types/workspace";
 
-const getDefaultPosition = (category: string, name: string) => {
-  // Default positions relative to the center of the canvas
-  if (category === "desk") return { x: 0, y: 100 };
-  if (category === "chair") return { x: 0, y: 250 };
+const getDefaultPosition = (category: string, name: string): [number, number, number] => {
+  if (category === "desk") return [0, 0, 0]; 
+  if (category === "chair") return [0, 0, 0.8]; 
   if (category === "accessory") {
-    if (name.includes("Monitor")) return { x: 0, y: -80 };
-    if (name.includes("Plant")) return { x: 250, y: 0 };
-    return { x: -200, y: 0 };
+    if (name.includes("Monitor")) return [0, 0.75, -0.2]; // Top of desk
+    if (name.includes("Plant")) return [0.7, 0.75, 0]; // Right side of desk
+    return [-0.7, 0.75, 0]; 
   }
-  return { x: 0, y: 0 };
+  return [0, 0, 0];
 };
+
+const getDefaultRotation = (): [number, number, number] => [0, 0, 0];
 
 export const useWorkspaceStore = create<WorkspaceState>()(
   persist(
@@ -24,7 +25,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       setDesk: (product) => set((state) => {
         const position = state.selectedDesk?.position || getDefaultPosition("desk", product.name);
-        const newDesk = { ...product, position };
+        const rotation = state.selectedDesk?.rotation || getDefaultRotation();
+        const newDesk = { ...product, position, rotation };
         return {
           selectedDesk: newDesk,
           activeItemId: product.id,
@@ -34,7 +36,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       setChair: (product) => set((state) => {
         const position = state.selectedChair?.position || getDefaultPosition("chair", product.name);
-        const newChair = { ...product, position };
+        const rotation = state.selectedChair?.rotation || getDefaultRotation();
+        const newChair = { ...product, position, rotation };
         return {
           selectedChair: newChair,
           activeItemId: product.id,
@@ -44,7 +47,11 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       addAccessory: (product) => set((state) => {
         if (state.selectedAccessories.find(a => a.id === product.id)) return state;
-        const newAccessories = [...state.selectedAccessories, { ...product, position: getDefaultPosition("accessory", product.name) }];
+        const newAccessories = [...state.selectedAccessories, { 
+          ...product, 
+          position: getDefaultPosition("accessory", product.name),
+          rotation: getDefaultRotation()
+        }];
         return {
           selectedAccessories: newAccessories,
           activeItemId: product.id,
@@ -99,34 +106,31 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         };
       }),
 
-      setActiveItem: (id) => set({ activeItemId: id }),
-
-      bringToFront: (id) => set((state) => {
-        let maxLayer = 0;
-        if (state.selectedDesk) maxLayer = Math.max(maxLayer, state.selectedDesk.layerIndex);
-        if (state.selectedChair) maxLayer = Math.max(maxLayer, state.selectedChair.layerIndex);
-        state.selectedAccessories.forEach(a => maxLayer = Math.max(maxLayer, a.layerIndex));
-
-        const newLayerIndex = maxLayer + 1;
-        let newDesk = state.selectedDesk;
-        let newChair = state.selectedChair;
-        let newAccessories = state.selectedAccessories;
+      updateItemRotation: (id, rotation) => set((state) => {
+        let updatedDesk = state.selectedDesk;
+        let updatedChair = state.selectedChair;
+        let updatedAccessories = state.selectedAccessories;
 
         if (state.selectedDesk?.id === id) {
-          newDesk = { ...state.selectedDesk, layerIndex: newLayerIndex };
+          updatedDesk = { ...state.selectedDesk, rotation };
         } else if (state.selectedChair?.id === id) {
-          newChair = { ...state.selectedChair, layerIndex: newLayerIndex };
+          updatedChair = { ...state.selectedChair, rotation };
         } else {
-          newAccessories = state.selectedAccessories.map(a => 
-            a.id === id ? { ...a, layerIndex: newLayerIndex } : a
-          );
+          updatedAccessories = state.selectedAccessories.map(a => a.id === id ? { ...a, rotation } : a);
         }
 
         return {
-          selectedDesk: newDesk,
-          selectedChair: newChair,
-          selectedAccessories: newAccessories
+          selectedDesk: updatedDesk,
+          selectedChair: updatedChair,
+          selectedAccessories: updatedAccessories
         };
+      }),
+
+      setActiveItem: (id) => set({ activeItemId: id }),
+
+      bringToFront: (id) => set((state) => {
+        // Obsolete in 3D, keeping for interface compatibility
+        return {};
       }),
 
       clearCanvas: () => set({
@@ -140,7 +144,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       totalPrice: 0,
     }),
     {
-      name: 'workspace-storage', // name of the item in the storage (must be unique)
+      name: 'workspace-3d-storage', // New storage key to prevent crashes from 2D state
     }
   )
 );
