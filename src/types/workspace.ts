@@ -27,6 +27,7 @@ export interface WorkspaceState {
   updateItemPosition: (id: string, position: { x: number; y: number }) => void;
   setActiveItem: (id: string | null) => void;
   bringToFront: (id: string) => void;
+  clearCanvas: () => void;
   
   totalPrice: number;
 }

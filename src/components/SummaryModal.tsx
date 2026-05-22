@@ -1,10 +1,10 @@
 "use client";
 
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Trash2 } from "lucide-react";
 
 export function SummaryModal() {
-  const { selectedDesk, selectedChair, selectedAccessories, totalPrice } = useWorkspaceStore();
+  const { selectedDesk, selectedChair, selectedAccessories, totalPrice, clearCanvas } = useWorkspaceStore();
   
   const allItems = [
     ...(selectedDesk ? [selectedDesk] : []),
@@ -16,12 +16,21 @@ export function SummaryModal() {
 
   return (
     <div className="absolute top-6 right-6 bg-white p-5 rounded-2xl shadow-2xl border border-gray-100 w-80 z-20">
-      <div className="flex items-center gap-2 mb-4 pb-4 border-b">
-        <ShoppingCart className="w-5 h-5 text-blue-600" />
-        <h2 className="text-lg font-bold text-gray-900">Your Setup</h2>
+      <div className="flex items-center justify-between mb-4 pb-4 border-b">
+        <div className="flex items-center gap-2">
+          <ShoppingCart className="w-5 h-5 text-blue-600" />
+          <h2 className="text-lg font-bold text-gray-900">Your Setup</h2>
+        </div>
+        <button 
+          onClick={clearCanvas}
+          className="text-gray-400 hover:text-red-500 transition-colors p-1"
+          title="Clear Canvas"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
       </div>
       
-      <div className="space-y-3 mb-4 max-h-60 overflow-y-auto">
+      <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2">
         {allItems.map(item => (
           <div key={item.id} className="flex justify-between text-sm">
             <span className="text-gray-600">{item.name}</span>

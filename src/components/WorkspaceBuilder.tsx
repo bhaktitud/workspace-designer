@@ -12,6 +12,11 @@ import Image from "next/image";
 export function WorkspaceBuilder() {
   const { setDesk, setChair, addAccessory } = useWorkspaceStore();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -33,6 +38,8 @@ export function WorkspaceBuilder() {
   };
 
   const activeProduct = activeId ? PRODUCTS.find(p => p.id === activeId) : null;
+
+  if (!mounted) return <div className="flex h-screen bg-gray-50 w-full" />;
 
   return (
     <DndContext id="workspace-dnd" onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
