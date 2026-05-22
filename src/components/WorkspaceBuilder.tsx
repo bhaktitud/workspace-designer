@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay } from "@dnd-kit/core";
 import { WorkspaceCanvas } from "@/components/WorkspaceCanvas";
 import { ProductSidebar } from "@/components/ProductSidebar";
