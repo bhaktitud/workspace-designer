@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { DndContext, DragEndEvent, DragStartEvent, DragOverlay } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { WorkspaceCanvas } from "@/components/WorkspaceCanvas";
 import { ProductSidebar } from "@/components/ProductSidebar";
 import { SummaryModal } from "@/components/SummaryModal";
@@ -17,6 +17,14 @@ export function WorkspaceBuilder() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5, // This prevents dnd-kit from stealing clicks and 3D drags!
+      },
+    })
+  );
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
@@ -42,7 +50,7 @@ export function WorkspaceBuilder() {
   if (!mounted) return <div className="flex h-screen bg-gray-50 w-full" />;
 
   return (
-    <DndContext id="workspace-dnd" onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+    <DndContext id="workspace-dnd" sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       <main className="flex h-screen bg-gray-50 overflow-hidden font-sans">
         {/* Canvas Area */}
         <div className="flex-1 relative">
