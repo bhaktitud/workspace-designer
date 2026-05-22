@@ -5,8 +5,8 @@ import { Room } from "./Room";
 import { OrbitControls, TransformControls } from "@react-three/drei";
 import * as THREE from "three";
 
-export function Scene() {
-  const { selectedDesk, selectedChair, selectedAccessories, activeItemId, setActiveItem, updateItemPosition } = useWorkspaceStore();
+export function Scene({ transformMode }: { transformMode: "translate" | "rotate" }) {
+  const { selectedDesk, selectedChair, selectedAccessories, activeItemId, setActiveItem, updateItemPosition, updateItemRotation } = useWorkspaceStore();
   const [isDragging, setIsDragging] = useState(false);
   
   const allItems = [
@@ -47,15 +47,19 @@ export function Scene() {
           <React.Fragment key={item.id}>
             {isActive ? (
               <TransformControls
-                mode="translate"
-                showY={false} // Only move on X/Z floor plane
+                mode={transformMode}
+                showY={transformMode === "translate" ? false : true} // Lock Y when moving, unlock Y when rotating
+                showZ={transformMode === "translate" ? true : false} // Allow Z movement, lock Z rotation to prevent weird angles
                 position={new THREE.Vector3(...item.position)}
+                rotation={new THREE.Euler(...item.rotation)}
                 onDraggingChanged={(e) => {
                   setIsDragging(!!e?.value);
                   if (!e?.value && e?.target) {
-                    // Just finished dragging, save the new position
+                    // Just finished dragging/rotating, save the new transforms
                     const pos = e.target.object.position;
+                    const rot = e.target.object.rotation;
                     updateItemPosition(item.id, [pos.x, pos.y, pos.z]);
+                    updateItemRotation(item.id, [rot.x, rot.y, rot.z]);
                   }
                 }}
               >
@@ -74,6 +78,7 @@ export function Scene() {
             ) : (
               <group 
                 position={new THREE.Vector3(...item.position)} 
+                rotation={new THREE.Euler(...item.rotation)}
                 onClick={(e) => { e.stopPropagation(); setActiveItem(item.id); }}
               >
                 <FurnitureModel category={item.category} name={item.name} />
