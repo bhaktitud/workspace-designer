@@ -7,7 +7,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
 
 export function WorkspaceCanvas() {
-  const { selectedDesk, selectedChair, selectedAccessories } = useWorkspaceStore();
+  const { selectedDesk, selectedChair, selectedAccessories, updateItemPosition } = useWorkspaceStore();
   const { setNodeRef, isOver } = useDroppable({
     id: "workspace-canvas",
   });
@@ -18,14 +18,14 @@ export function WorkspaceCanvas() {
     ...selectedAccessories
   ].sort((a, b) => a.layerIndex - b.layerIndex);
 
-  const getStyleForCategory = (category: string, name: string) => {
-    if (category === 'desk') return { width: '800px', height: '500px', bottom: '0px' };
-    if (category === 'chair') return { width: '300px', height: '400px', bottom: '-40px' };
+  const getSizeForCategory = (category: string, name: string) => {
+    if (category === 'desk') return { width: 800, height: 500 };
+    if (category === 'chair') return { width: 300, height: 400 };
     if (category === 'accessory') {
-      if (name.includes("Monitor")) return { width: '400px', height: '300px', bottom: '260px' };
-      if (name.includes("Plant")) return { width: '250px', height: '300px', bottom: '200px', left: '5%' };
+      if (name.includes("Monitor")) return { width: 400, height: 300 };
+      if (name.includes("Plant")) return { width: 250, height: 300 };
     }
-    return { width: '200px', height: '200px', bottom: '200px' };
+    return { width: 200, height: 200 };
   };
 
   return (
@@ -44,31 +44,45 @@ export function WorkspaceCanvas() {
         <div className="absolute inset-4 border-4 border-dashed border-blue-300 rounded-3xl z-0 pointer-events-none" />
       )}
 
-      <div className="relative w-[1000px] h-[700px] flex items-end justify-center pb-20 pointer-events-none">
+      <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
         <AnimatePresence>
-          {allItems.map((item) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: -50, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25, mass: 0.8 }}
-              className="absolute mix-blend-multiply"
-              style={{ 
-                zIndex: item.layerIndex,
-                ...getStyleForCategory(item.category, item.name)
-              }}
-            >
-              <Image 
-                src={item.imageUrl} 
-                alt={item.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 800px"
-                className="object-contain pointer-events-none"
-                priority
-              />
-            </motion.div>
-          ))}
+          {allItems.map((item) => {
+            const size = getSizeForCategory(item.category, item.name);
+            return (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ type: "spring", stiffness: 300, damping: 25, mass: 0.8 }}
+                className="absolute mix-blend-multiply pointer-events-auto cursor-grab active:cursor-grabbing"
+                style={{ 
+                  zIndex: item.layerIndex,
+                  width: size.width,
+                  height: size.height,
+                  x: item.position.x,
+                  y: item.position.y
+                }}
+                drag
+                dragMomentum={false}
+                onDragEnd={(event, info) => {
+                  updateItemPosition(item.id, {
+                    x: item.position.x + info.offset.x,
+                    y: item.position.y + info.offset.y
+                  });
+                }}
+              >
+                <Image 
+                  src={item.imageUrl} 
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 800px"
+                  className="object-contain pointer-events-none"
+                  priority
+                />
+              </motion.div>
+            )
+          })}
         </AnimatePresence>
         
         {allItems.length === 0 && (

@@ -6,18 +6,23 @@ export interface Product {
   category: ProductCategory;
   price: number;
   imageUrl: string;
-  layerIndex: number; // To determine rendering order (e.g. desk=10, chair=20, monitor=30)
+  layerIndex: number; // To determine rendering order (e.g., chair in front of desk)
+}
+
+export interface PlacedProduct extends Product {
+  position: { x: number; y: number };
 }
 
 export interface WorkspaceState {
-  selectedDesk: Product | null;
-  selectedChair: Product | null;
-  selectedAccessories: Product[];
-  
-  setDesk: (desk: Product) => void;
-  setChair: (chair: Product) => void;
-  addAccessory: (accessory: Product) => void;
-  removeAccessory: (accessoryId: string) => void;
+  selectedDesk: PlacedProduct | null;
+  selectedChair: PlacedProduct | null;
+  selectedAccessories: PlacedProduct[];
+
+  setDesk: (product: Product) => void;
+  setChair: (product: Product) => void;
+  addAccessory: (product: Product) => void;
+  removeAccessory: (id: string) => void;
+  updateItemPosition: (id: string, position: { x: number; y: number }) => void;
   
   totalPrice: number;
 }
