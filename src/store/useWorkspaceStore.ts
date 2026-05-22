@@ -17,6 +17,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   selectedDesk: null,
   selectedChair: null,
   selectedAccessories: [],
+  activeItemId: null,
 
   setDesk: (product) => set((state) => {
     // Keep position if replacing desk, otherwise use default
@@ -24,6 +25,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     const newDesk = { ...product, position };
     return {
       selectedDesk: newDesk,
+      activeItemId: product.id,
       totalPrice: calculateTotal(newDesk, state.selectedChair, state.selectedAccessories)
     };
   }),
@@ -33,6 +35,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     const newChair = { ...product, position };
     return {
       selectedChair: newChair,
+      activeItemId: product.id,
       totalPrice: calculateTotal(state.selectedDesk, newChair, state.selectedAccessories)
     };
   }),
@@ -42,6 +45,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     const newAccessories = [...state.selectedAccessories, { ...product, position: getDefaultPosition("accessory", product.name) }];
     return {
       selectedAccessories: newAccessories,
+      activeItemId: product.id,
       totalPrice: calculateTotal(state.selectedDesk, state.selectedChair, newAccessories)
     };
   }),
@@ -50,7 +54,26 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     const newAccessories = state.selectedAccessories.filter(a => a.id !== accessoryId);
     return {
       selectedAccessories: newAccessories,
+      activeItemId: state.activeItemId === accessoryId ? null : state.activeItemId,
       totalPrice: calculateTotal(state.selectedDesk, state.selectedChair, newAccessories)
+    };
+  }),
+
+  removeItem: (id) => set((state) => {
+    let newDesk = state.selectedDesk;
+    let newChair = state.selectedChair;
+    let newAccessories = state.selectedAccessories;
+
+    if (state.selectedDesk?.id === id) newDesk = null;
+    else if (state.selectedChair?.id === id) newChair = null;
+    else newAccessories = state.selectedAccessories.filter(a => a.id !== id);
+
+    return {
+      selectedDesk: newDesk,
+      selectedChair: newChair,
+      selectedAccessories: newAccessories,
+      activeItemId: state.activeItemId === id ? null : state.activeItemId,
+      totalPrice: calculateTotal(newDesk, newChair, newAccessories)
     };
   }),
 
@@ -71,6 +94,36 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
       selectedDesk: updatedDesk,
       selectedChair: updatedChair,
       selectedAccessories: updatedAccessories
+    };
+  }),
+
+  setActiveItem: (id) => set({ activeItemId: id }),
+
+  bringToFront: (id) => set((state) => {
+    let maxLayer = 0;
+    if (state.selectedDesk) maxLayer = Math.max(maxLayer, state.selectedDesk.layerIndex);
+    if (state.selectedChair) maxLayer = Math.max(maxLayer, state.selectedChair.layerIndex);
+    state.selectedAccessories.forEach(a => maxLayer = Math.max(maxLayer, a.layerIndex));
+
+    const newLayerIndex = maxLayer + 1;
+    let newDesk = state.selectedDesk;
+    let newChair = state.selectedChair;
+    let newAccessories = state.selectedAccessories;
+
+    if (state.selectedDesk?.id === id) {
+      newDesk = { ...state.selectedDesk, layerIndex: newLayerIndex };
+    } else if (state.selectedChair?.id === id) {
+      newChair = { ...state.selectedChair, layerIndex: newLayerIndex };
+    } else {
+      newAccessories = state.selectedAccessories.map(a => 
+        a.id === id ? { ...a, layerIndex: newLayerIndex } : a
+      );
+    }
+
+    return {
+      selectedDesk: newDesk,
+      selectedChair: newChair,
+      selectedAccessories: newAccessories
     };
   }),
 

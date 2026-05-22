@@ -17,12 +17,16 @@ export interface WorkspaceState {
   selectedDesk: PlacedProduct | null;
   selectedChair: PlacedProduct | null;
   selectedAccessories: PlacedProduct[];
+  activeItemId: string | null;
 
   setDesk: (product: Product) => void;
   setChair: (product: Product) => void;
   addAccessory: (product: Product) => void;
   removeAccessory: (id: string) => void;
+  removeItem: (id: string) => void;
   updateItemPosition: (id: string, position: { x: number; y: number }) => void;
+  setActiveItem: (id: string | null) => void;
+  bringToFront: (id: string) => void;
   
   totalPrice: number;
 }

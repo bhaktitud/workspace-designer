@@ -1,13 +1,19 @@
 "use client";
 
+import { useEffect } from "react";
 import { useWorkspaceStore } from "@/store/useWorkspaceStore";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/utils";
+import { Layers, Trash2 } from "lucide-react";
 
 export function WorkspaceCanvas() {
-  const { selectedDesk, selectedChair, selectedAccessories, updateItemPosition } = useWorkspaceStore();
+  const { 
+    selectedDesk, selectedChair, selectedAccessories, 
+    updateItemPosition, activeItemId, setActiveItem, removeItem, bringToFront
+  } = useWorkspaceStore();
+  
   const { setNodeRef, isOver } = useDroppable({
     id: "workspace-canvas",
   });
@@ -28,9 +34,26 @@ export function WorkspaceCanvas() {
     return { width: 200, height: 200 };
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      
+      if ((e.key === "Backspace" || e.key === "Delete") && activeItemId) {
+        removeItem(activeItemId);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeItemId, removeItem]);
+
   return (
     <div 
       ref={setNodeRef}
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) {
+          setActiveItem(null);
+        }
+      }}
       className={cn(
         "w-full h-full flex items-center justify-center relative overflow-hidden transition-colors duration-300",
         isOver ? "bg-blue-50" : "bg-gradient-to-br from-slate-100 to-gray-300"
@@ -48,6 +71,8 @@ export function WorkspaceCanvas() {
         <AnimatePresence>
           {allItems.map((item) => {
             const size = getSizeForCategory(item.category, item.name);
+            const isActive = activeItemId === item.id;
+            
             return (
               <motion.div
                 key={item.id}
@@ -55,7 +80,10 @@ export function WorkspaceCanvas() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ type: "spring", stiffness: 300, damping: 25, mass: 0.8 }}
-                className="absolute mix-blend-multiply pointer-events-auto cursor-grab active:cursor-grabbing"
+                className={cn(
+                  "absolute mix-blend-multiply pointer-events-auto cursor-grab active:cursor-grabbing group",
+                  isActive ? "ring-2 ring-blue-500 rounded-xl" : "hover:ring-2 hover:ring-gray-300 hover:rounded-xl"
+                )}
                 style={{ 
                   zIndex: item.layerIndex,
                   width: size.width,
@@ -65,11 +93,16 @@ export function WorkspaceCanvas() {
                 }}
                 drag
                 dragMomentum={false}
+                onDragStart={() => setActiveItem(item.id)}
                 onDragEnd={(event, info) => {
                   updateItemPosition(item.id, {
                     x: item.position.x + info.offset.x,
                     y: item.position.y + info.offset.y
                   });
+                }}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  setActiveItem(item.id);
                 }}
               >
                 <Image 
@@ -80,6 +113,35 @@ export function WorkspaceCanvas() {
                   className="object-contain pointer-events-none"
                   priority
                 />
+                
+                {/* Floating Controls */}
+                <AnimatePresence>
+                  {isActive && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="absolute -top-14 left-1/2 -translate-x-1/2 bg-slate-800 shadow-xl rounded-full px-2 py-1 flex items-center gap-1 z-50 pointer-events-auto"
+                      onPointerDown={(e) => e.stopPropagation()} // Prevent dragging when clicking controls
+                    >
+                      <button 
+                        onClick={() => bringToFront(item.id)}
+                        className="p-2 hover:bg-slate-700 rounded-full text-white transition-colors"
+                        title="Bring to Front"
+                      >
+                        <Layers className="w-4 h-4" />
+                      </button>
+                      <div className="w-px h-4 bg-slate-600 mx-1" />
+                      <button 
+                        onClick={() => removeItem(item.id)}
+                        className="p-2 hover:bg-red-500 rounded-full text-white transition-colors"
+                        title="Remove"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             )
           })}
