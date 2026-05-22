@@ -14,7 +14,7 @@ export const PRODUCTS: Product[] = [
     name: "Standing Desk",
     category: "desk",
     price: 65,
-    imageUrl: "https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&q=80&w=800&bg=white",
+    imageUrl: "/images/desk2.png",
     layerIndex: 10,
   },
   {
@@ -30,7 +30,7 @@ export const PRODUCTS: Product[] = [
     name: "Basic Office Chair",
     category: "chair",
     price: 15,
-    imageUrl: "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&q=80&w=800&bg=white",
+    imageUrl: "/images/chair2.png",
     layerIndex: 20,
   },
   {
